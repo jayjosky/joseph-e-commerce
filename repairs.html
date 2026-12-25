@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Football repairs: punctures, valves, bladders and stitching. Book your ball in online.">
+  <title>Football Repairs | MM Happy Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="logo" data-store="name">MM Happy Shop</a>
+      <nav>
+        <a href="index.html">Shop</a>
+        <a href="repairs.html" class="active">Repairs</a>
+        <a href="cart.html">Cart <span class="badge" id="cart-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Football repairs</h1>
+      <p>Punctured ball? Burst bladder? Split seam? Book your ball in and we'll get it back in the game.</p>
+      <a class="btn light" href="#book">Book a repair</a>
+    </div>
+  </section>
+
+  <main class="container page">
+
+    <ol class="steps">
+      <li><strong>Book</strong><br><span class="muted">Tell us about your ball and the damage using the form below.</span></li>
+      <li><strong>Drop off</strong><br><span class="muted">Bring the ball to the shop, or choose a pickup if you prefer.</span></li>
+      <li><strong>We repair</strong><br><span class="muted">We'll confirm the final price before any work starts.</span></li>
+      <li><strong>Collect</strong><br><span class="muted">Pick up your ball, ready to play.</span></li>
+    </ol>
+    <section id="book" class="two-col">
+      <div>
+        <div id="booking-section" class="panel">
+          <h2 style="font-size:1.4rem">Book a football repair</h2>
+          <p class="muted" style="margin-top:0">Prices shown are starting prices. The final quote is confirmed after we inspect the ball.</p>
+
+          <form id="repair-form" novalidate>
+            <h3 style="font-size:1.05rem;margin-top:8px">Your details</h3>
+            <div class="field-row">
+              <div class="field">
+                <label for="r-name">Full name *</label>
+                <input id="r-name" name="name" required autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="r-phone">Phone *</label>
+                <input id="r-phone" name="phone" type="tel" required autocomplete="tel">
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-email">Email (optional)</label>
+              <input id="r-email" name="email" type="email" autocomplete="email">
+            </div>
+
+            <h3 style="font-size:1.05rem;margin-top:16px">About the ball</h3>
+            <div class="field-row">
+              <div class="field">
+                <label for="r-size">Ball size *</label>
+                <select id="r-size" name="size" required>
+                  <option value="">Choose a size…</option>
+                  <option>Size 1 (mini)</option>
+                  <option>Size 3 (kids)</option>
+                  <option>Size 4 (futsal / youth)</option>
+                  <option>Size 5 (adult match / training)</option>
+                  <option>Not sure</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="r-type">Ball type *</label>
+                <select id="r-type" name="type" required>
+                  <option value="">Choose a type…</option>
+                  <option>Match ball</option>
+                  <option>Training ball</option>
+                  <option>Futsal ball</option>
+                  <option>Kids / mini ball</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="r-material">Cover material *</label>
+                <select id="r-material" name="material" required>
+                  <option value="">Choose a material…</option>
+                  <option>Leather</option>
+                  <option>PU (polyurethane)</option>
+                  <option>PVC / rubber</option>
+                  <option>Not sure</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="r-valve">Valve type *</label>
+                <select id="r-valve" name="valve" required>
+                  <option value="">Choose a valve…</option>
+                  <option>Standard needle valve</option>
+                  <option>Pin / Nordic valve</option>
+                  <option>No valve (sealed)</option>
+                  <option>Not sure</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="r-brand">Brand / model (optional)</label>
+                <input id="r-brand" name="brand" placeholder="e.g. Adidas Tango">
+              </div>
+              <div class="field">
+                <label for="r-age">Roughly how old is the ball?</label>
+                <select id="r-age" name="age">
+                  <option value="">Not sure</option>
+                  <option>Less than 6 months</option>
+                  <option>6–12 months</option>
+                  <option>1–2 years</option>
+                  <option>More than 2 years</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <span class="muted" style="display:block;font-weight:600;font-size:0.92rem;margin-bottom:6px">How does it lose air? *</span>
+              <div class="radio-group" role="radiogroup">
+                <label><input type="radio" name="airloss" value="fast" required> Goes flat quickly</label>
+                <label><input type="radio" name="airloss" value="slow"> Loses air slowly</label>
+                <label><input type="radio" name="airloss" value="never"> Won't hold air at all</label>
+                <label><input type="radio" name="airloss" value="none"> Not losing air</label>
+              </div>
+            </div>
+
+            <h3 style="font-size:1.05rem;margin-top:16px">The repair</h3>
+            <div class="field">
+              <label for="r-service">Repair needed *</label>
+              <select id="r-service" name="service" required></select>
+            </div>
+            <div class="field">
+              <label for="r-item">Describe the damage *</label>
+              <textarea id="r-item" name="item" rows="3" required placeholder="e.g. Hole near the valve, found after a match on gravel. Ball goes flat overnight."></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="r-date">Preferred drop-off date</label>
+                <input id="r-date" name="date" type="date">
+              </div>
+              <div class="field">
+                <label for="r-method">Drop-off method *</label>
+                <select id="r-method" name="method" required>
+                  <option value="shop">I'll bring it to the shop</option>
+                  <option value="pickup">Please collect it from me</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-return">Return method *</label>
+              <select id="r-return" name="returnMethod" required>
+                <option value="">Choose…</option>
+                <option value="shop">I'll pick it up from the shop</option>
+                <option value="delivery">Deliver it to where I am</option>
+              </select>
+            </div>
+            <div class="field hidden" id="r-address-field">
+              <label for="r-address" id="r-address-label">Address *</label>
+              <input id="r-address" name="address" autocomplete="street-address" placeholder="Street, area, city">
+              <p class="muted" style="font-size:0.85rem;margin:4px 0 0" id="r-address-help"></p>
+            </div>
+            <div class="field">
+              <label for="r-notes">Extra notes</label>
+              <textarea id="r-notes" name="notes" rows="2" placeholder="Photos can be sent on WhatsApp after booking."></textarea>
+            </div>
+
+            <p class="form-error" id="repair-error" role="alert"></p>
+            <button type="submit" class="btn full">Submit booking</button>
+          </form>
+        </div>
+
+        <div id="repair-confirmation" class="panel hidden" style="text-align:center">
+          <div style="font-size:3rem">⚽</div>
+          <h2>Booking received!</h2>
+          <p>Your booking reference is <strong id="rc-id"></strong>.</p>
+          <p class="muted">We'll call you on <span id="rc-phone"></span> to confirm the quote and drop-off time.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+            <a class="btn wa hidden" id="rc-wa" target="_blank" rel="noopener">Send booking on WhatsApp</a>
+            <a class="btn outline" href="repairs.html">Book another repair</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2 style="font-size:1.2rem">Visit us</h2>
+        <p>
+          <strong data-store="name"></strong><br>
+          <span data-store="address"></span><br>
+          Phone: <a data-store="phone" data-store-href="phone"></a><br>
+          Email: <a data-store="email" data-store-href="email"></a>
+        </p>
+        <h3 style="font-size:1rem;margin-top:16px">Tips</h3>
+        <ul class="muted" style="padding-left:18px;margin:0">
+          <li>Bring the ball and its valve cap, if it has one.</li>
+          <li>Don't over-inflate a damaged ball. Bring it in as it is.</li>
+          <li>If a seam has split, keep the ball dry and clean until drop-off.</li>
+        </ul>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong data-store="name">MM Happy Shop</strong><br>
+        <span data-store="address"></span>
+      </div>
+      <div>
+        Phone: <a data-store="phone" data-store-href="phone"></a><br>
+        Email: <a data-store="email" data-store-href="email"></a>
+      </div>
+      <div>&copy; <span data-store="year"></span> All rights reserved.</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/repairs.js"></script>
+</body>
+</html>

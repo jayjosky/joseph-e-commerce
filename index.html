@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Shop sportswear, T-shirts, shirts, trousers, football shoes and footballs. Expert football and shoe repairs.">
+  <title>MM Happy Shop | Sportswear, Shoes &amp; Footballs</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="logo" data-store="name">MM Happy Shop</a>
+      <nav>
+        <a href="index.html" class="active">Shop</a>
+        <a href="repairs.html">Repairs</a>
+        <a href="cart.html" class="cart-link">Cart <span class="badge" id="cart-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Gear up for every game</h1>
+      <p>Sportswear, T-shirts, shirts, trousers, football shoes and footballs, plus expert repairs to keep your kit in play.</p>
+      <a class="btn light" href="#products">Shop now</a>
+    </div>
+  </section>
+
+  <main class="container" id="products">
+    <div class="toolbar">
+      <div class="chips" id="category-chips" role="group" aria-label="Categories"></div>
+      <div class="controls">
+        <input type="search" id="search" placeholder="Search products…" aria-label="Search products">
+        <select id="sort" aria-label="Sort products">
+          <option value="default">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+    </div>
+    <p class="result-count" id="result-count"></p>
+    <div class="grid" id="product-grid"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong data-store="name">MM Happy Shop</strong><br>
+        <span data-store="address"></span>
+      </div>
+      <div>
+        Phone: <a data-store="phone" data-store-href="phone"></a><br>
+        Email: <a data-store="email" data-store-href="email"></a>
+      </div>
+      <div>&copy; <span data-store="year"></span> All rights reserved.</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/shop.js"></script>
+</body>
+</html>

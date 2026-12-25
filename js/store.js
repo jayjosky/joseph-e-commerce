@@ -1,0 +1,108 @@
+// Shared helpers: cart storage, formatting, header badge, footer details.
+
+const CART_KEY = "sporthub_cart";
+const ORDERS_KEY = "sporthub_orders";
+const REPAIRS_KEY = "sporthub_repairs";
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function money(amount) {
+  return STORE.currency + Number(amount).toFixed(2);
+}
+
+function readJSON(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJSON(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function findProduct(id) {
+  return PRODUCTS.find((p) => p.id === id);
+}
+
+// ---------- Cart ----------
+
+// Raw cart: [{ id, size, qty }]
+function getCart() {
+  return readJSON(CART_KEY, []);
+}
+
+function saveCart(cart) {
+  writeJSON(CART_KEY, cart);
+  updateCartBadge();
+}
+
+function addToCart(productId, size = "", qty = 1) {
+  const cart = getCart();
+  const line = cart.find((i) => i.id === productId && i.size === size);
+  if (line) line.qty += qty;
+  else cart.push({ id: productId, size, qty });
+  saveCart(cart);
+}
+
+// Cart lines joined with product data. `index` refers to the raw cart array.
+function cartDetailed() {
+  return getCart()
+    .map((line, index) => {
+      const product = findProduct(line.id);
+      return product
+        ? { ...line, index, product, lineTotal: product.price * line.qty }
+        : null;
+    })
+    .filter(Boolean);
+}
+
+function cartTotals() {
+  const lines = cartDetailed();
+  const items = lines.reduce((sum, l) => sum + l.qty, 0);
+  const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+  return { items, subtotal };
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById("cart-count");
+  if (badge) badge.textContent = cartTotals().items;
+}
+
+// ---------- UI helpers ----------
+
+let toastTimer;
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+function whatsappLink(message) {
+  if (!STORE.whatsapp) return null;
+  return `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message)}`;
+}
+
+// Fill in business details wherever the page has matching placeholders.
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-store]").forEach((el) => {
+    const key = el.dataset.store;
+    if (key === "year") el.textContent = new Date().getFullYear();
+    else if (STORE[key] !== undefined) el.textContent = STORE[key];
+  });
+  document.querySelectorAll("[data-store-href]").forEach((el) => {
+    const key = el.dataset.storeHref;
+    if (key === "phone") el.href = "tel:" + STORE.phone.replace(/\s/g, "");
+    if (key === "email") el.href = "mailto:" + STORE.email;
+  });
+  updateCartBadge();
+});
