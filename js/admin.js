@@ -242,9 +242,8 @@ async function loadStations() {
   $("station-rows").innerHTML = data.length
     ? data.map((s) => `
       <tr>
-        <td><strong>${esc(s.name)}</strong><div class="muted small">${esc(s.id)}</div></td>
-        <td>${s.areas.map((a) => `${esc(a.name)} — ${a.fee ? money(a.fee) : "Free"}`).join("<br>")}
-          ${s.home_delivery_fee !== null ? `<div class="muted small">Home delivery: ${money(s.home_delivery_fee)}</div>` : ""}</td>
+        <td><strong>${esc(s.name)}</strong><div class="muted small">${esc(s.group_name || "")}</div></td>
+        <td>${money(s.fee)}${s.home_delivery_fee !== null ? `<div class="muted small">Home delivery: ${money(s.home_delivery_fee)}</div>` : ""}</td>
         <td>${s.ready_hours} hours</td>
         <td>
           <button class="btn small ${s.active ? "" : "outline"}" type="button" data-station-toggle="${esc(s.id)}" data-active="${s.active}">

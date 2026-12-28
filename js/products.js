@@ -24,23 +24,13 @@ const STORE = {
 // Pickup stations used when the site runs without the database. Keep in line with
 // supabase/pickup-stations.sql, which holds the live versions.
 const PICKUP_STATIONS_FALLBACK = [
-  {
-    id: "kalobeyei", name: "Kalobeyei station", readyHours: 5, active: true, homeDeliveryFee: 20,
-    areas: [
-      { name: "Kalobeyei Village 1", fee: 0 },
-      { name: "Kalobeyei Village 2", fee: 0 },
-      { name: "Kalobeyei Village 3", fee: 0 },
-    ],
-  },
-  {
-    id: "kakuma", name: "Kakuma station", readyHours: 12, active: true, homeDeliveryFee: null,
-    areas: [
-      { name: "Kakuma 1", fee: 150 },
-      { name: "Kakuma 2", fee: 100 },
-      { name: "Kakuma 3", fee: 100 },
-      { name: "Kakuma 4", fee: 100 },
-    ],
-  },
+  { id: "kalobeyei-1", name: "Kalobeyei Village 1", group: "Kalobeyei", fee: 0,   readyHours: 5,  homeDeliveryFee: 20,   active: true },
+  { id: "kalobeyei-2", name: "Kalobeyei Village 2", group: "Kalobeyei", fee: 0,   readyHours: 5,  homeDeliveryFee: 20,   active: true },
+  { id: "kalobeyei-3", name: "Kalobeyei Village 3", group: "Kalobeyei", fee: 0,   readyHours: 5,  homeDeliveryFee: 20,   active: true },
+  { id: "kakuma-1",    name: "Kakuma 1",            group: "Kakuma",    fee: 150, readyHours: 12, homeDeliveryFee: null, active: true },
+  { id: "kakuma-2",    name: "Kakuma 2",            group: "Kakuma",    fee: 100, readyHours: 12, homeDeliveryFee: null, active: true },
+  { id: "kakuma-3",    name: "Kakuma 3",            group: "Kakuma",    fee: 100, readyHours: 12, homeDeliveryFee: null, active: true },
+  { id: "kakuma-4",    name: "Kakuma 4",            group: "Kakuma",    fee: 100, readyHours: 12, homeDeliveryFee: null, active: true },
 ];
 
 const CATEGORIES = [

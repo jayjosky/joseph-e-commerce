@@ -1,8 +1,8 @@
 // Checkout page: validate the form, save the order, show confirmation.
 //
-// With the database connected, orders are saved by place_order() (supabase/schema.sql and
-// supabase/pickup-stations.sql), which also sets fees and the ready time. Without it, orders are
-// stored in the browser (localStorage) and handed to the shop owner via WhatsApp or email.
+// With the database connected, orders are saved by place_order() (supabase/*.sql), which checks
+// stock, sets fees and works out the ready time. Without it, orders are stored in the browser
+// (localStorage) and handed to the shop owner via WhatsApp or email.
 
 const form = document.getElementById("checkout-form");
 const errorEl = document.getElementById("form-error");
@@ -13,27 +13,23 @@ const stationSelect = document.getElementById("station-area");
 const stationNote = document.getElementById("station-note");
 const collectOption = document.getElementById("collect-option");
 
-let stations = [];
-let homeStation = null; // the station that delivers to homes (null when none is open)
+let stations = [];   // pickup stations that are switched on (one per village or Kakuma area)
+let homeStation = null; // the Kalobeyei station that delivers to homes; home delivery stays on when stations are off
 
 function selectedValue(name) {
   return form.querySelector(`input[name="${name}"]:checked`).value;
 }
 
-// Area chosen in the pickup list: { station, area } or null.
-function selectedArea() {
-  const option = stationSelect.selectedOptions[0];
-  if (!option || !option.value) return null;
-  const station = stations.find((s) => s.id === option.dataset.station);
-  const area = station ? station.areas.find((a) => a.name === option.value) : null;
-  return station && area ? { station, area } : null;
+// The pickup station picked in the list, or null.
+function selectedStation() {
+  return stations.find((s) => s.id === stationSelect.value) || null;
 }
 
 // Delivery fee for the current choice.
 function currentFee() {
   const method = selectedValue("delivery");
   if (method === "delivery") return homeStation ? homeStation.homeDeliveryFee : 0;
-  if (method === "station") return selectedArea()?.area.fee ?? 0;
+  if (method === "station") return selectedStation()?.fee ?? 0;
   return 0;
 }
 
@@ -51,9 +47,9 @@ function renderSummary() {
 }
 
 function renderStationNote() {
-  const picked = selectedArea();
+  const picked = selectedStation();
   stationNote.textContent = picked
-    ? `Ready within ${picked.station.readyHours} hours, during working hours (8am–4pm, Kenya time).`
+    ? `Ready within ${picked.readyHours} hours, during working hours (8am–4pm, Kenya time).`
     : "";
 }
 
@@ -77,35 +73,41 @@ function toggleDeliveryFields() {
   renderSummary();
 }
 
-// Fills the area list with the stations that are open for orders, and sets up home delivery.
-function renderStations() {
-  homeStation = stations.find((s) => s.homeDeliveryFee !== null && s.homeDeliveryFee !== undefined) || null;
+// Fills the pickup list (grouped by village or town) and sets up home delivery.
+function renderStations(allStations) {
+  const homeCandidates = allStations.filter((s) => s.homeDeliveryFee !== null && s.homeDeliveryFee !== undefined);
+  homeStation = homeCandidates.find((s) => s.active) || homeCandidates[0] || null;
+
   const homeOption = document.getElementById("home-option");
   const homeRadio = homeOption.querySelector("input");
   if (homeStation) {
+    homeOption.classList.remove("hidden");
+    homeRadio.disabled = false;
     document.getElementById("home-option-text").textContent =
-      `Home delivery (${homeStation.name.replace(/ station$/i, "")} only, ${money(homeStation.homeDeliveryFee)})`;
+      `Home delivery (Kalobeyei only, ${money(homeStation.homeDeliveryFee)})`;
   } else {
     homeOption.classList.add("hidden");
     homeRadio.disabled = true;
     homeRadio.checked = false;
   }
 
-  const radio = form.querySelector('input[name="delivery"][value="station"]');
+  const stationRadio = form.querySelector('input[name="delivery"][value="station"]');
   if (!stations.length) {
-    radio.disabled = true;
-    radio.parentElement.classList.add("muted");
-    radio.parentElement.append(" (not available right now)");
+    stationRadio.disabled = true;
+    stationRadio.parentElement.classList.add("muted");
+    stationRadio.parentElement.append(" (not available right now)");
   }
-  if (!homeStation && !stations.length) {
-    form.querySelector('input[name="delivery"][value="pickup"]').checked = true;
-  } else if (!homeStation) {
-    radio.checked = true;
+
+  if (!homeStation) {
+    (stations.length ? stationRadio : form.querySelector('input[name="delivery"][value="pickup"]')).checked = true;
   }
   if (!stations.length) return;
-  stationSelect.innerHTML = `<option value="">Choose your area</option>` + stations
-    .map((s) => `<optgroup label="${esc(s.name)}">${s.areas
-      .map((a) => `<option value="${esc(a.name)}" data-station="${esc(s.id)}">${esc(a.name)} — ${a.fee ? money(a.fee) : "Free"}</option>`)
+
+  const groups = [...new Set(stations.map((s) => s.group))];
+  stationSelect.innerHTML = `<option value="">Choose your area</option>` + groups
+    .map((g) => `<optgroup label="${esc(g)}">${stations
+      .filter((s) => s.group === g)
+      .map((s) => `<option value="${esc(s.id)}">${esc(s.name)} — ${s.fee ? money(s.fee) : "Free"}</option>`)
       .join("")}</optgroup>`)
     .join("");
 }
@@ -115,15 +117,16 @@ function validate(data) {
   if (!/^[+\d\s()-]{7,}$/.test(data.phone.trim())) return "Please enter a valid phone number.";
   if (data.email && !/^\S+@\S+\.\S+$/.test(data.email)) return "Please enter a valid email address.";
   if (data.delivery === "delivery" && !data.address.trim()) return "Please enter a delivery address.";
-  if (data.delivery === "station" && !data.area) return "Please choose your pickup area.";
+  if (data.delivery === "station" && !data.stationId) return "Please choose your pickup area.";
   return "";
 }
 
 const DELIVERY_LABELS = {
   delivery: (o) => "Home delivery to " + o.customer.address,
-  station: (o) => `Pickup station: ${o.area}`,
+  station: (o) => `Pickup station: ${o.stationName}`,
   pickup: () => "Pick up at shop",
 };
+
 function buildOrderText(order) {
   const lines = order.items
     .map((i) => `- ${i.name}${i.size ? " (" + i.size + ")" : ""} x${i.qty} = ${money(i.lineTotal)}`)
@@ -157,13 +160,12 @@ function showConfirmation(order) {
   let next;
   if (order.delivery === "delivery") {
     next = "We'll deliver to the address you gave.";
-    if (order.readyBy) next += ` Ready by ${formatKenyaTime(order.readyBy)}.`;
   } else if (order.delivery === "station") {
-    next = `We'll text you when your order is ready for collection at ${order.area} (${order.stationName}).`;
-    if (order.readyBy) next += ` Ready by ${formatKenyaTime(order.readyBy)}.`;
+    next = `We'll text you when your order is ready for collection at ${order.stationName}.`;
   } else {
     next = "We'll let you know when your order is ready for pickup at the shop.";
   }
+  if (order.readyBy && order.delivery !== "pickup") next += ` Ready by ${formatKenyaTime(order.readyBy)}.`;
   const payNote = order.payment === "collect" ? " Pay by M-Pesa when you collect." : "";
   document.getElementById("conf-next").textContent = `${next}${payNote} Total: ${money(order.total)}.`;
 
@@ -197,16 +199,20 @@ form.addEventListener("change", (e) => {
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(form);
-  const picked = selectedArea();
+  const picked = selectedStation();
+  const method = selectedValue("delivery");
+  // Home delivery is served by the Kalobeyei station that is open.
+  const servingStation = method === "station" ? picked : method === "delivery" ? homeStation : null;
+
   const data = {
     name: fd.get("name") || "",
     phone: fd.get("phone") || "",
     email: (fd.get("email") || "").trim(),
     address: fd.get("address") || "",
     notes: (fd.get("notes") || "").trim(),
-    delivery: selectedValue("delivery"),
+    delivery: method,
     payment: selectedValue("payment"),
-    area: picked ? picked.area.name : "",
+    stationId: servingStation ? servingStation.id : "",
   };
 
   const problem = validate(data);
@@ -239,9 +245,8 @@ form.addEventListener("submit", async (e) => {
     },
     delivery: data.delivery,
     payment: data.payment,
-    stationId: picked ? picked.station.id : data.delivery === "delivery" && homeStation ? homeStation.id : null,
-    stationName: picked ? picked.station.name : homeStation ? homeStation.name : "",
-    area: data.area,
+    stationId: servingStation ? servingStation.id : null,
+    stationName: servingStation ? servingStation.name : "",
     items: lines.map((l) => ({
       id: l.id,
       name: l.product.name,
@@ -269,8 +274,8 @@ form.addEventListener("submit", async (e) => {
 
 // Initial render, once the catalogue and pickup stations have loaded
 Promise.all([loadCatalog(), loadPickupStations()]).then(([, loadedStations]) => {
-  stations = loadedStations;
-  renderStations();
+  stations = loadedStations.filter((s) => s.active);
+  renderStations(loadedStations);
   if (cartDetailed().length === 0) {
     document.getElementById("checkout-empty").classList.remove("hidden");
     document.getElementById("checkout-layout").classList.add("hidden");

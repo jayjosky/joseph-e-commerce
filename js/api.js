@@ -57,13 +57,13 @@ async function loadCatalog() {
   updateCartBadge();
 }
 
-// Pickup stations that are open for orders (from the database, or the built-in list).
+// All pickup stations, with an "active" flag (from the database, or the built-in list).
+// Checkout offers only the active ones for pickup; home delivery is offered regardless.
 async function loadPickupStations() {
   if (!backendEnabled()) return PICKUP_STATIONS_FALLBACK;
   const { data, error } = await db()
     .from("pickup_stations")
     .select("*")
-    .eq("active", true)
     .order("id");
   if (error) {
     console.error(error);
@@ -72,7 +72,8 @@ async function loadPickupStations() {
   return data.map((s) => ({
     id: s.id,
     name: s.name,
-    areas: s.areas,
+    group: s.group_name,
+    fee: Number(s.fee),
     readyHours: s.ready_hours,
     active: s.active,
     homeDeliveryFee: s.home_delivery_fee == null ? null : Number(s.home_delivery_fee),
