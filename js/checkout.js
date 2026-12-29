@@ -270,6 +270,11 @@ form.addEventListener("submit", async (e) => {
   order.readyBy = result.readyBy;
   saveCart([]);
   showConfirmation(order);
+
+  const orderText = buildOrderText(order);
+  notifyShopOwner(`New order ${order.id}`, orderText, order.customer.email);
+  notifyCustomer(order.customer.email, `Your order ${order.id}`,
+    `Thank you for your order at ${STORE.name}.\n\n${orderText}`);
 });
 
 // Initial render, once the catalogue and pickup stations have loaded

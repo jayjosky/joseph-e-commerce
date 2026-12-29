@@ -168,6 +168,10 @@ repairForm.addEventListener("submit", async (e) => {
   }
 
   showConfirmation(booking);
+
+  notifyShopOwner(`New repair booking ${booking.id}`, bookingText(booking), booking.email);
+  notifyCustomer(booking.email, `Your repair booking ${booking.id}`,
+    `Thank you for booking with ${STORE.name}.\n\n${bookingText(booking)}`);
 });
 
 function showConfirmation(booking) {
