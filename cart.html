@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart | MM Happy Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="logo" data-store="name">MM Happy Shop</a>
+      <nav>
+        <a href="index.html">Shop</a>
+        <a href="repairs.html">Repairs</a>
+        <a href="cart.html" class="active">Cart <span class="badge" id="cart-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+    <h1>Your cart</h1>
+
+    <div id="empty-cart" class="empty-state hidden">
+      <div class="big">🛒</div>
+      <h2>Your cart is empty</h2>
+      <p class="muted">Looks like you haven't added anything yet.</p>
+      <a class="btn" href="index.html">Start shopping</a>
+    </div>
+
+    <div id="cart-layout" class="cart-layout">
+      <div id="cart-items" class="cart-items"></div>
+
+      <aside class="summary">
+        <h2>Order summary</h2>
+        <div class="row"><span>Items</span><span id="sum-items">0</span></div>
+        <div class="row"><span>Subtotal</span><span id="sum-subtotal">$0.00</span></div>
+        <p class="muted" style="font-size:0.88rem;margin:8px 0 0">Delivery fee and payment options are confirmed at checkout.</p>
+        <div class="row total"><span>Total before delivery</span><span id="sum-total">$0.00</span></div>
+        <a class="btn full" href="checkout.html">Proceed to checkout</a>
+        <a class="link" href="index.html">Continue shopping</a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong data-store="name">MM Happy Shop</strong><br>
+        <span data-store="address"></span>
+      </div>
+      <div>
+        Phone: <a data-store="phone" data-store-href="phone"></a><br>
+        Email: <a data-store="email" data-store-href="email"></a>
+      </div>
+      <div>&copy; <span data-store="year"></span> All rights reserved.</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>

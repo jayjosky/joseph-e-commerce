@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | MM Happy Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="logo" data-store="name">MM Happy Shop</a>
+      <nav>
+        <a href="index.html">Shop</a>
+        <a href="repairs.html">Repairs</a>
+        <a href="cart.html">Cart <span class="badge" id="cart-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+
+    <!-- Step 1: order form -->
+    <section id="checkout-section">
+      <h1>Checkout</h1>
+      <p class="muted">Fill in your details and we'll confirm your order.</p>
+
+      <div id="checkout-empty" class="empty-state hidden">
+        <div class="big">🛒</div>
+        <h2>Nothing to check out</h2>
+        <p class="muted">Add some items to your cart first.</p>
+        <a class="btn" href="index.html">Go to shop</a>
+      </div>
+
+      <div id="checkout-layout" class="two-col">
+        <form id="checkout-form" class="panel" novalidate>
+          <h2 style="font-size:1.2rem">Your details</h2>
+          <div class="field-row">
+            <div class="field">
+              <label for="name">Full name *</label>
+              <input id="name" name="name" required autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="phone">Phone *</label>
+              <input id="phone" name="phone" type="tel" required autocomplete="tel">
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">Email (optional)</label>
+            <input id="email" name="email" type="email" autocomplete="email">
+          </div>
+
+          <h2 style="font-size:1.2rem;margin-top:20px">How would you like to receive your order?</h2>
+          <div class="field radio-group" role="radiogroup">
+            <label id="home-option"><input type="radio" name="delivery" value="delivery" checked> <span id="home-option-text">Home delivery</span></label>
+            <label><input type="radio" name="delivery" value="station"> Pickup station</label>
+            <label><input type="radio" name="delivery" value="pickup"> Pick up at shop</label>
+          </div>
+
+          <div class="field" id="address-field">
+            <label for="address">Delivery address *</label>
+            <textarea id="address" name="address" rows="3" autocomplete="street-address"></textarea>
+            <p class="muted small" style="margin:6px 0 0">Home delivery is only within Kalobeyei.</p>
+          </div>
+
+          <div class="field hidden" id="station-field">
+            <label for="station-area">Pickup area *</label>
+            <select id="station-area" name="area" required></select>
+            <p class="muted small" id="station-note" style="margin:6px 0 0"></p>
+          </div>
+
+          <h2 style="font-size:1.2rem;margin-top:20px">Payment</h2>
+          <div class="field radio-group" role="radiogroup">
+            <label><input type="radio" name="payment" value="mpesa" checked> Pay now by M-Pesa</label>
+            <label><input type="radio" name="payment" value="transfer"> Pay now by bank transfer</label>
+            <label class="hidden" id="collect-option"><input type="radio" name="payment" value="collect"> Pay by M-Pesa when collecting</label>
+          </div>
+
+          <div class="field">
+            <label for="notes">Order notes (optional)</label>
+            <textarea id="notes" name="notes" rows="2" placeholder="e.g. preferred delivery time"></textarea>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert"></p>
+          <button type="submit" class="btn full" id="place-order">Place order</button>
+        </form>
+
+        <aside class="summary">
+          <h2 style="font-size:1.2rem">Order summary</h2>
+          <ul class="order-items" id="order-items"></ul>
+          <div class="row"><span>Subtotal</span><span id="sum-subtotal">$0.00</span></div>
+          <div class="row"><span>Delivery</span><span id="sum-delivery">$0.00</span></div>
+          <div class="row total"><span>Total</span><span id="sum-total">$0.00</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Step 2: confirmation -->
+    <section id="confirmation" class="hidden">
+      <div class="panel" style="max-width:640px;margin:0 auto;text-align:center">
+        <div class="success-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#2EAD5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <path class="success-check" d="M14 33 L26 45 L50 19" />
+          </svg>
+        </div>
+        <p class="success-text">Success</p>
+        <h1>Thank you, <span id="conf-name"></span>!</h1>
+        <p>Your order <strong id="conf-id"></strong> has been received.</p>
+        <p class="muted" id="conf-next"></p>
+        <div id="mpesa-details" class="bank-box hidden" style="text-align:left">
+          <strong>Pay with M-Pesa</strong><br>
+          Number / paybill: <span data-store="mpesaNumber"></span><br>
+          Account name: <span data-store="mpesaName"></span><br>
+          Please use your order number <strong id="conf-ref-mpesa"></strong> as the reference.
+        </div>
+        <div id="bank-details" class="bank-box hidden" style="text-align:left">
+          <strong>Bank transfer details</strong><br>
+          Bank: <span data-store="bankName"></span><br>
+          Account number: <span data-store="bankAccount"></span><br>
+          Account name: <span data-store="bankAccountName"></span><br>
+          Please use your order number <strong id="conf-ref"></strong> as the payment reference.
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+          <a class="btn" href="index.html">Continue shopping</a>
+          <a class="btn wa hidden" id="wa-btn" target="_blank" rel="noopener">Send order on WhatsApp</a>
+          <a class="btn outline hidden" id="mail-btn">Email order</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong data-store="name">MM Happy Shop</strong><br>
+        <span data-store="address"></span>
+      </div>
+      <div>
+        Phone: <a data-store="phone" data-store-href="phone"></a><br>
+        Email: <a data-store="email" data-store-href="email"></a>
+      </div>
+      <div>&copy; <span data-store="year"></span> All rights reserved.</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/notify.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>
