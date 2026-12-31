@@ -70,12 +70,24 @@ function toggleDeliveryFields() {
   }
 
   renderStationNote();
+  renderPayInstructions();
   renderSummary();
+}
+
+// Shows where to pay for the chosen payment method, before the order is placed.
+function renderPayInstructions() {
+  const method = selectedValue("payment");
+  document.getElementById("pay-mpesa").classList.toggle("hidden", method !== "mpesa" && method !== "collect");
+  document.getElementById("pay-bank").classList.toggle("hidden", method !== "transfer");
 }
 
 // Fills the pickup list (grouped by village or town) and sets up home delivery.
 function renderStations(allStations) {
   document.getElementById("paystack-option").classList.toggle("hidden", !PAYSTACK.publicKey);
+  if (PAYSTACK.publicKey) {
+    // Pay online is the default when it's available.
+    form.querySelector('input[name="payment"][value="paystack"]').checked = true;
+  }
   const homeCandidates = allStations.filter((s) => s.homeDeliveryFee !== null && s.homeDeliveryFee !== undefined);
   homeStation = homeCandidates.find((s) => s.active) || homeCandidates[0] || null;
 
@@ -195,7 +207,10 @@ function showConfirmation(order) {
 
 form.addEventListener("change", (e) => {
   if (e.target.name === "delivery") toggleDeliveryFields();
-  if (e.target.name === "payment") renderSummary();
+  if (e.target.name === "payment") {
+    renderPayInstructions();
+    renderSummary();
+  }
   if (e.target.name === "area") renderStationNote();
 });
 

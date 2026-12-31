@@ -78,6 +78,21 @@
             <label class="hidden" id="collect-option"><input type="radio" name="payment" value="collect"> Pay by M-Pesa when collecting</label>
           </div>
 
+          <!-- Shown at checkout so the customer knows where to pay -->
+          <div class="bank-box hidden" id="pay-mpesa" style="margin-top:10px">
+            <strong>Pay with M-Pesa</strong><br>
+            Number / paybill: <span data-store="mpesaNumber"></span><br>
+            Account name: <span data-store="mpesaName"></span><br>
+            <span class="muted small">After you place the order, use your order number as the reference.</span>
+          </div>
+          <div class="bank-box hidden" id="pay-bank" style="margin-top:10px">
+            <strong>Bank transfer</strong><br>
+            Bank: <span data-store="bankName"></span><br>
+            Account number: <span data-store="bankAccount"></span><br>
+            Account name: <span data-store="bankAccountName"></span><br>
+            <span class="muted small">After you place the order, use your order number as the reference.</span>
+          </div>
+
           <div class="field">
             <label for="notes">Order notes (optional)</label>
             <textarea id="notes" name="notes" rows="2" placeholder="e.g. preferred delivery time"></textarea>
