@@ -18,6 +18,7 @@ const PAYMENT_LABELS = {
   mpesa: "M-Pesa (paid now)",
   transfer: "Bank transfer (paid now)",
   collect: "M-Pesa when collecting",
+  paystack: "Paid online (Paystack)",
 };
 
 // Kenya time (UTC+3, no daylight saving), e.g. "Mon 28 Dec, 14:30".

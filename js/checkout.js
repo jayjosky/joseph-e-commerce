@@ -75,6 +75,7 @@ function toggleDeliveryFields() {
 
 // Fills the pickup list (grouped by village or town) and sets up home delivery.
 function renderStations(allStations) {
+  document.getElementById("paystack-option").classList.toggle("hidden", !PAYSTACK.publicKey);
   const homeCandidates = allStations.filter((s) => s.homeDeliveryFee !== null && s.homeDeliveryFee !== undefined);
   homeStation = homeCandidates.find((s) => s.active) || homeCandidates[0] || null;
 
@@ -169,7 +170,9 @@ function showConfirmation(order) {
   const payNote = order.payment === "collect" ? " Pay by M-Pesa when you collect." : "";
   document.getElementById("conf-next").textContent = `${next}${payNote} Total: ${money(order.total)}.`;
 
-  if (order.payment === "transfer") {
+  if (order.payment === "paystack") {
+    document.getElementById("paid-note").classList.remove("hidden");
+  } else if (order.payment === "transfer") {
     document.getElementById("bank-details").classList.remove("hidden");
     document.getElementById("conf-ref").textContent = order.id;
   } else {
@@ -220,6 +223,10 @@ form.addEventListener("submit", async (e) => {
     errorEl.textContent = problem;
     return;
   }
+  if (data.payment === "paystack" && !data.email) {
+    errorEl.textContent = "Please enter your email address to pay online.";
+    return;
+  }
   if (data.payment === "collect" && data.delivery !== "station") {
     errorEl.textContent = "Pay by M-Pesa when collecting is only available with a pickup station.";
     return;
@@ -268,6 +275,17 @@ form.addEventListener("submit", async (e) => {
   }
 
   order.readyBy = result.readyBy;
+
+  // Online payment: the order is confirmed only after Paystack reports the payment as successful.
+  if (order.payment === "paystack") {
+    payOnline(order);
+    return;
+  }
+  finishOrder(order);
+});
+
+// Shows the confirmation, empties the cart and sends the emails. Called once the order is paid or placed.
+function finishOrder(order) {
   saveCart([]);
   showConfirmation(order);
 
@@ -275,7 +293,73 @@ form.addEventListener("submit", async (e) => {
   notifyShopOwner(`New order ${order.id}`, orderText, order.customer.email);
   notifyCustomer(order.customer.email, `Your order ${order.id}`,
     `Thank you for your order at ${STORE.name}.\n\n${orderText}`);
-});
+}
+
+// ---------- Paystack (online payment) ----------
+
+function payOnline(order) {
+  if (!window.PaystackPop) {
+    showPaymentPending(order, "The payment window could not load. Check your connection and try again.");
+    return;
+  }
+  const handler = PaystackPop.setup({
+    key: PAYSTACK.publicKey,
+    email: order.customer.email,
+    amount: Math.round(order.total * 100), // Paystack takes the amount in cents
+    currency: "KES",
+    ref: order.id,
+    callback: (response) => confirmOnlinePayment(order, response.reference),
+    onClose: () => showPaymentPending(order, "Payment was not completed."),
+  });
+  handler.openIframe();
+}
+
+// Asks the server to check the payment with Paystack. Only then is the order confirmed.
+async function confirmOnlinePayment(order, reference) {
+  errorEl.textContent = "Confirming your payment…";
+  try {
+    const res = await fetch(`${BACKEND.url}/functions/v1/paystack-verify`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: BACKEND.anonKey,
+        Authorization: `Bearer ${BACKEND.anonKey}`,
+      },
+      body: JSON.stringify({ reference }),
+    });
+    const result = await res.json();
+    if (res.ok && result.ok) {
+      errorEl.textContent = "";
+      removeRetry();
+      finishOrder(order);
+      return;
+    }
+    showPaymentPending(order, result.error || "We could not confirm your payment yet.");
+  } catch (err) {
+    console.error(err);
+    showPaymentPending(order, "We could not reach the payment check. Please try again.");
+  }
+}
+
+// The order is held for 30 minutes so the customer can pay again.
+function showPaymentPending(order, message) {
+  errorEl.textContent = `${message} Your order ${order.id} is held for 30 minutes.`;
+  let retry = document.getElementById("retry-payment");
+  if (!retry) {
+    retry = document.createElement("button");
+    retry.id = "retry-payment";
+    retry.type = "button";
+    retry.className = "btn full";
+    retry.style.marginTop = "10px";
+    retry.textContent = "Pay now";
+    retry.addEventListener("click", () => payOnline(order));
+    errorEl.insertAdjacentElement("afterend", retry);
+  }
+}
+
+function removeRetry() {
+  document.getElementById("retry-payment")?.remove();
+}
 
 // Initial render, once the catalogue and pickup stations have loaded
 Promise.all([loadCatalog(), loadPickupStations()]).then(([, loadedStations]) => {
